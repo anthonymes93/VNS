@@ -1,0 +1,819 @@
+/* ================================================================
+   TOKENS & RESET
+   ================================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Palette — warm neutrals, one calm accent */
+  --bg:            #F8F8F5;
+  --surface:       #FFFFFF;
+  --border:        #E6E6E1;
+  --border-light:  #EDEDEA;
+  --text:          #18181A;
+  --text-muted:    #86867E;
+  --text-subtle:   #B2B2A8;
+  --accent:        #4A7CF7;     /* blue — slightly softer than raw 3B82F6 */
+  --accent-bg:     #EEF4FF;
+  --accent-dim:    rgba(74, 124, 247, 0.12);
+  --done-color:    #29A873;     /* green — calmer than emerald */
+  --done-bg:       rgba(41, 168, 115, 0.08);
+  --titlebar-bg:   #EEEEED;
+  --titlebar-h:    34px;
+  --danger:        #DC4848;
+  --danger-bg:     #FEF2F2;
+
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ================================================================
+   KEYFRAMES
+   ================================================================ */
+
+/* Step appears — subtle slide-up fade-in */
+@keyframes step-enter {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Step being completed — slides right and fades */
+@keyframes step-completing {
+  0%   { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(10px); }
+}
+
+/* Soft pulse for active pin indicator */
+@keyframes pin-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 0.9; }
+}
+
+/* ================================================================
+   ROOT LAYOUT
+   ================================================================ */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* ================================================================
+   TITLEBAR
+   ================================================================ */
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--titlebar-h);
+  padding: 0 6px 0 12px;
+  background: var(--titlebar-bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+  position: relative;
+}
+
+/* Subtle left accent stripe when always-on-top is active */
+.titlebar.pinned::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.titlebar-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-subtle);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.titlebar-btn:hover {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--text);
+}
+
+.titlebar-btn.active {
+  color: var(--accent);
+}
+
+.titlebar-btn.close-btn:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.help-btn {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+
+/* ================================================================
+   TITLEBAR POPOVERS  (shared shell: help + user menu)
+   ================================================================ */
+.tb-popover-widget {
+  position: relative;
+  -webkit-app-region: no-drag;
+}
+
+.tb-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
+  z-index: 100;
+  -webkit-app-region: no-drag;
+}
+
+/* Help popover */
+.help-popover {
+  min-width: 218px;
+  padding: 7px 10px;
+}
+
+.help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.help-row + .help-row {
+  border-top: 1px solid var(--border-light);
+}
+
+.help-row kbd {
+  font-family: ui-monospace, 'SF Mono', 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--titlebar-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.help-row span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ================================================================
+   USER AVATAR & MENU
+   ================================================================ */
+.user-widget {
+  position: relative;
+  -webkit-app-region: no-drag;
+}
+
+.user-avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border);
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: opacity 0.12s;
+}
+
+.user-avatar-btn:hover { opacity: 0.8; }
+
+.user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.user-avatar-initial {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+  user-select: none;
+}
+
+/* User menu — extra sizing on top of .tb-popover */
+.user-menu {
+  min-width: 180px;
+  padding: 6px;
+}
+
+.user-menu-email {
+  display: block;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.user-menu-signout {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  margin-top: 2px;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--danger);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.1s;
+}
+
+.user-menu-signout:hover { background: var(--danger-bg); }
+
+/* ================================================================
+   CONTENT AREA & SCROLLBAR
+   ================================================================ */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.content::-webkit-scrollbar { width: 3px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+.content::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+/* ================================================================
+   ADD-STEP INPUT
+   ================================================================ */
+.add-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.add-step-icon {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+  transition: color 0.12s;
+}
+
+.add-step:focus-within .add-step-icon {
+  color: var(--accent);
+}
+
+.add-step-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+  caret-color: var(--accent);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.add-step-input::placeholder {
+  color: var(--text-subtle);
+}
+
+/* ================================================================
+   EMPTY STATE HINT
+   ================================================================ */
+.empty-hint {
+  padding: 18px 16px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-subtle);
+  letter-spacing: 0.01em;
+  animation: step-enter 0.2s ease-out;
+}
+
+/* ================================================================
+   STEP LIST
+   ================================================================ */
+.step-list {
+  padding: 2px 0 4px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px 9px 6px;
+  transition: background 0.1s ease;
+  position: relative;
+  animation: step-enter 0.15s ease-out;
+}
+
+.step-item:hover {
+  background: rgba(0, 0, 0, 0.025);
+}
+
+.step-item:hover .drag-handle {
+  opacity: 1;
+}
+
+/* Drag handle — hidden until hover */
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  cursor: grab;
+  color: var(--text-subtle);
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.1s;
+  touch-action: none;
+}
+
+.drag-handle:active { cursor: grabbing; }
+
+/* While editing, hide the handle so it can't fight with text input */
+.step-item.editing .drag-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dragging — elevated card look */
+.step-item.dragging {
+  background: var(--surface);
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--border);
+  opacity: 0.95;
+}
+
+/* Completing — fade + slide right, then Firestore removes it */
+.step-item.completing {
+  animation: step-completing 0.2s ease-out forwards;
+  pointer-events: none;
+}
+
+/* Completion circle */
+.step-checkbox {
+  width: 17px;
+  height: 17px;
+  border: 1.75px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-checkbox:hover {
+  border-color: var(--done-color);
+  background: var(--done-bg);
+  transform: scale(1.08);
+}
+
+.step-checkbox:active { transform: scale(0.95); }
+
+/* Step text */
+.step-text {
+  font-size: 13.5px;
+  color: var(--text);
+  flex: 1;
+  line-height: 1.45;
+  user-select: text;
+  -webkit-user-select: text;
+  word-break: break-word;
+  cursor: default;
+}
+
+/* Inline edit input */
+.step-edit-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: var(--accent-bg);
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--text);
+  outline: 1.5px solid var(--accent);
+  outline-offset: 0;
+  caret-color: var(--accent);
+  padding: 2px 6px;
+  margin: -2px 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Delete button — hidden until row hovered, never shown while dragging */
+.step-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-subtle);
+  opacity: 0;
+  padding: 0;
+  transition: opacity 0.1s, color 0.12s, background 0.12s;
+}
+
+.step-item:hover .step-delete { opacity: 1; }
+.step-delete:hover { color: var(--danger); background: var(--danger-bg); }
+.step-item.dragging .step-delete,
+.step-item.completing .step-delete { opacity: 0; }
+
+/* ================================================================
+   DONE SECTION
+   ================================================================ */
+.done-section {
+  border-top: 1px solid var(--border-light);
+  margin-top: 4px;
+}
+
+.done-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.1s;
+  letter-spacing: 0.01em;
+}
+
+.done-toggle:hover { background: rgba(0, 0, 0, 0.025); }
+
+/* Animated chevron via CSS class (avoids inline style) */
+.chevron {
+  transition: transform 0.18s ease;
+  transform: rotate(-90deg);
+}
+.chevron.open {
+  transform: rotate(0deg);
+}
+
+/* CSS grid expand/collapse animation */
+.done-list-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.done-list-wrapper.open {
+  grid-template-rows: 1fr;
+}
+
+/* Direct grid child must have overflow: hidden for the animation to clip */
+.done-list {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.done-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 36px;
+  transition: background 0.08s;
+}
+
+.done-item:hover { background: rgba(0, 0, 0, 0.018); }
+
+.done-check {
+  color: var(--done-color);
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.done-text {
+  font-size: 12.5px;
+  color: var(--text-subtle);
+  text-decoration: line-through;
+  text-decoration-color: var(--border);
+  line-height: 1.45;
+  user-select: text;
+  -webkit-user-select: text;
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* Restore button — hidden until row hover */
+.done-restore-btn {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-subtle);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 2px 6px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.1s, color 0.12s, background 0.12s;
+}
+
+.done-item:hover .done-restore-btn { opacity: 1; }
+.done-restore-btn:hover { color: var(--accent); background: var(--accent-bg); }
+
+.done-actions {
+  padding: 6px 14px 10px;
+}
+
+.clear-btn {
+  font-size: 11.5px;
+  font-family: inherit;
+  color: var(--text-subtle);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 3px 0;
+  transition: color 0.12s;
+  letter-spacing: 0.01em;
+}
+
+.clear-btn:hover { color: var(--danger); }
+
+/* ================================================================
+   STATES (loading, error, empty hint)
+   ================================================================ */
+.state-message {
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.error-message { color: var(--danger); }
+
+/* ================================================================
+   SIGN-IN SCREEN
+   ================================================================ */
+.signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 24px 20px;
+}
+
+.signin-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.signin-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.signin-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 22px;
+}
+
+.signin-google-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+  white-space: nowrap;
+}
+
+.signin-google-btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.signin-google-btn:active:not(:disabled) {
+  background: var(--titlebar-bg);
+  box-shadow: none;
+}
+
+.signin-google-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.signin-error {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--danger);
+  text-align: center;
+  max-width: 260px;
+  line-height: 1.5;
+}
+
+/* Email / password fields (Electron auth) */
+.signin-field {
+  width: 100%;
+  max-width: 220px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.signin-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.signin-field:disabled { opacity: 0.55; }
+
+.signin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 220px;
+  margin-top: 4px;
+}
+
+.signin-btn {
+  padding: 8px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.signin-btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.signin-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.signin-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.signin-btn-primary:hover:not(:disabled) {
+  background: #3a6ce6;
+  border-color: #3a6ce6;
+  box-shadow: 0 2px 8px rgba(74, 124, 247, 0.25);
+}
+
+/* ================================================================
+   QUICK CAPTURE WINDOW  (#capture hash route)
+   ================================================================ */
+
+/* Override the full-height app shell — capture is just a single row */
+html:has(.qc),
+body:has(.qc),
+#root:has(.qc) {
+  height: 72px;
+  overflow: hidden;
+}
+
+.qc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 72px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+
+.qc-icon {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.qc-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+  caret-color: var(--accent);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.qc-input::placeholder { color: var(--text-subtle); }
+.qc-input:disabled { opacity: 0.35; }
