@@ -7,22 +7,22 @@ interface Props {
 }
 
 export function TitleBar({ user, onSignOut }: Props): JSX.Element {
-  const [pinned, setPinned]     = useState(true)
+  const [pinned, setPinned]     = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const helpRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    window.electronAPI.getAlwaysOnTop().then(setPinned)
+    window.electronAPI?.getAlwaysOnTop().then(setPinned)
   }, [])
 
   useOutsideClick(menuRef, menuOpen, () => setMenuOpen(false))
   useOutsideClick(helpRef, helpOpen, () => setHelpOpen(false))
 
   async function togglePin(): Promise<void> {
-    const next = await window.electronAPI.toggleAlwaysOnTop()
-    setPinned(next)
+    const next = await window.electronAPI?.toggleAlwaysOnTop()
+    if (next !== undefined) setPinned(next)
   }
 
   const initial = (user?.displayName ?? user?.email ?? '?')[0].toUpperCase()
@@ -87,22 +87,26 @@ export function TitleBar({ user, onSignOut }: Props): JSX.Element {
           </div>
         )}
 
-        <button
-          className={`titlebar-btn pin-btn ${pinned ? 'active' : ''}`}
-          onClick={togglePin}
-          aria-label={pinned ? 'Unpin: disable always-on-top' : 'Pin: enable always-on-top'}
-          aria-pressed={pinned}
-        >
-          <PinIcon />
-        </button>
+        {window.electronAPI && (
+          <button
+            className={`titlebar-btn pin-btn ${pinned ? 'active' : ''}`}
+            onClick={togglePin}
+            aria-label={pinned ? 'Unpin: disable always-on-top' : 'Pin: enable always-on-top'}
+            aria-pressed={pinned}
+          >
+            <PinIcon />
+          </button>
+        )}
 
-        <button
-          className="titlebar-btn close-btn"
-          onClick={() => window.electronAPI.hideWindow()}
-          aria-label="Hide to tray (Ctrl+Shift+N)"
-        >
-          <CloseIcon />
-        </button>
+        {window.electronAPI && (
+          <button
+            className="titlebar-btn close-btn"
+            onClick={() => window.electronAPI?.hideWindow()}
+            aria-label="Hide to tray (Ctrl+Shift+N)"
+          >
+            <CloseIcon />
+          </button>
+        )}
       </div>
     </div>
   )

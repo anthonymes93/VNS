@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface Window {
-  electronAPI: {
+  electronAPI?: {
     toggleAlwaysOnTop: () => Promise<boolean>
     getAlwaysOnTop: () => Promise<boolean>
     hideWindow: () => void

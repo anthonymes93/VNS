@@ -18,8 +18,8 @@ export function QuickCapture(): JSX.Element {
   useEffect(() => {
     if (loading) return
     if (!user) {
-      window.electronAPI.openMainWindow()
-      window.electronAPI.hideWindow()
+      window.electronAPI?.openMainWindow()
+      window.electronAPI?.hideWindow()
     }
   }, [loading, user])
 
@@ -32,12 +32,12 @@ export function QuickCapture(): JSX.Element {
     } catch (e) {
       console.error('[VNS capture] Failed to add step:', e)
     }
-    window.electronAPI.hideWindow()
+    window.electronAPI?.hideWindow()
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>): void {
     if (e.key === 'Enter') submit()
-    if (e.key === 'Escape') window.electronAPI.hideWindow()
+    if (e.key === 'Escape') window.electronAPI?.hideWindow()
   }
 
   return (
