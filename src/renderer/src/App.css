@@ -698,6 +698,24 @@ html, body {
   cursor: default;
 }
 
+.signin-divider {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 220px;
+  gap: 8px;
+  color: var(--text-subtle);
+  font-size: 11px;
+}
+
+.signin-divider::before,
+.signin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 .signin-error {
   margin-top: 10px;
   font-size: 11.5px;

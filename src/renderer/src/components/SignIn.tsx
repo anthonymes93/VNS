@@ -22,11 +22,7 @@ export function SignIn(): JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      if (electron) {
-        await signInWithEmail(email.trim(), password)
-      } else {
-        await signInWithGoogle()
-      }
+      await signInWithEmail(email.trim(), password)
     } catch (e) {
       handleError(e)
     }
@@ -37,6 +33,16 @@ export function SignIn(): JSX.Element {
     setError(null)
     try {
       await createAccount(email.trim(), password)
+    } catch (e) {
+      handleError(e)
+    }
+  }
+
+  async function handleGoogle(): Promise<void> {
+    setBusy(true)
+    setError(null)
+    try {
+      await signInWithGoogle()
     } catch (e) {
       handleError(e)
     }
@@ -54,57 +60,58 @@ export function SignIn(): JSX.Element {
         <h1 className="signin-title">VNS</h1>
         <p className="signin-subtitle">Very Next Steps</p>
 
-        {electron ? (
-          <>
-            <input
-              className="signin-field"
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={busy}
-              autoFocus
-              autoComplete="email"
-              spellCheck={false}
-            />
-            <input
-              className="signin-field"
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={busy}
-              autoComplete="current-password"
-            />
-            <div className="signin-actions">
-              <button
-                className="signin-btn signin-btn-primary"
-                onClick={handleSignIn}
-                disabled={!canSubmit}
-              >
-                {busy ? 'Signing in…' : 'Sign in'}
-              </button>
-              <button
-                className="signin-btn"
-                onClick={handleCreate}
-                disabled={!canSubmit}
-              >
-                Create account
-              </button>
-            </div>
-          </>
-        ) : (
+        <input
+          className="signin-field"
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={busy}
+          autoFocus
+          autoComplete="email"
+          spellCheck={false}
+        />
+        <input
+          className="signin-field"
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={busy}
+          autoComplete="current-password"
+        />
+
+        <div className="signin-actions">
           <button
-            className="signin-google-btn"
+            className="signin-btn signin-btn-primary"
             onClick={handleSignIn}
-            disabled={busy}
-            aria-label={busy ? 'Signing in…' : 'Continue with Google'}
+            disabled={!canSubmit}
           >
-            <GoogleIcon />
-            <span>{busy ? 'Signing in…' : 'Continue with Google'}</span>
+            {busy ? 'Signing in…' : 'Sign in'}
           </button>
+          <button
+            className="signin-btn"
+            onClick={handleCreate}
+            disabled={!canSubmit}
+          >
+            Create account
+          </button>
+        </div>
+
+        {!electron && (
+          <>
+            <div className="signin-divider"><span>or</span></div>
+            <button
+              className="signin-google-btn"
+              onClick={handleGoogle}
+              disabled={busy}
+            >
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </button>
+          </>
         )}
 
         {error && (
