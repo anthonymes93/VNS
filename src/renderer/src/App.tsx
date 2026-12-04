@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { TitleBar } from './components/TitleBar'
+import { getTheme, setTheme, type Theme } from './theme'
 import { AddStep } from './components/AddStep'
 import { StepList } from './components/StepList'
 import { DoneSection } from './components/DoneSection'
@@ -11,10 +13,17 @@ import './App.css'
 
 export default function App(): JSX.Element {
   const { user, loading: authLoading } = useAuth()
+  const [theme, updateTheme] = useState<Theme>(getTheme)
+
+  function toggleTheme(): void {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    updateTheme(next)
+  }
 
   return (
     <div className="app">
-      <TitleBar user={user} onSignOut={user ? signOut : undefined} />
+      <TitleBar user={user} onSignOut={user ? signOut : undefined} theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="content">
         {!configured ? (

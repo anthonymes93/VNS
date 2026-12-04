@@ -2,11 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import type { User } from '../firebase/auth'
 
 interface Props {
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
   user?: User | null
   onSignOut?: () => Promise<void>
 }
 
-export function TitleBar({ user, onSignOut }: Props): JSX.Element {
+export function TitleBar({ user, onSignOut, theme, onToggleTheme }: Props): JSX.Element {
   const [pinned, setPinned]     = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -32,6 +34,15 @@ export function TitleBar({ user, onSignOut }: Props): JSX.Element {
       <span className="titlebar-title" aria-label="VNS — Very Next Steps">VNS</span>
 
       <div className="titlebar-actions">
+        <button
+          className="titlebar-btn theme-btn"
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          <ThemeIcon theme={theme} />
+        </button>
         {/* Shortcuts help */}
         <div className="tb-popover-widget" ref={helpRef}>
           <button
@@ -150,6 +161,19 @@ function CloseIcon(): JSX.Element {
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
       <line x1="18" y1="6" x2="6" y2="18" />
       <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  )
+}
+
+function ThemeIcon({ theme }: { theme: 'dark' | 'light' }): JSX.Element {
+  return theme === 'dark' ? (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </svg>
+  ) : (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.95 13.35A9 9 0 0 1 10.65 3.05 9 9 0 1 0 20.95 13.35Z" />
     </svg>
   )
 }

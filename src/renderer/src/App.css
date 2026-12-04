@@ -8,7 +8,41 @@
 }
 
 :root {
-  /* Palette — warm neutrals, one calm accent */
+  /* Dark is the default; the data-theme attribute selects light mode. */
+  color-scheme: dark;
+  --bg:            #15171B;
+  --surface:       #202329;
+  --border:        #383C45;
+  --border-light:  #2D3037;
+  --text:          #F0F1F4;
+  --text-muted:    #B1B5BF;
+  --text-subtle:   #898E9B;
+  --accent:        #83A7FF;
+  --accent-bg:     #27354F;
+  --accent-dim:    rgba(131, 167, 255, 0.18);
+  --done-color:    #59D39D;
+  --done-bg:       rgba(89, 211, 157, 0.13);
+  --titlebar-bg:   #1B1E24;
+  --titlebar-h:    34px;
+  --danger:        #FF8C91;
+  --danger-bg:     #43272E;
+  --hover-bg:      rgba(255, 255, 255, 0.065);
+  --hover-bg-soft: rgba(255, 255, 255, 0.04);
+  --primary-hover: #6C94F2;
+  --popover-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --drag-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+
+/* Original light palette, available from the title-bar theme control. */
+:root[data-theme='light'] {
+  color-scheme: light;
   --bg:            #F8F8F5;
   --surface:       #FFFFFF;
   --border:        #E6E6E1;
@@ -16,21 +50,19 @@
   --text:          #18181A;
   --text-muted:    #86867E;
   --text-subtle:   #B2B2A8;
-  --accent:        #4A7CF7;     /* blue — slightly softer than raw 3B82F6 */
+  --accent:        #4A7CF7;
   --accent-bg:     #EEF4FF;
   --accent-dim:    rgba(74, 124, 247, 0.12);
-  --done-color:    #29A873;     /* green — calmer than emerald */
+  --done-color:    #29A873;
   --done-bg:       rgba(41, 168, 115, 0.08);
   --titlebar-bg:   #EEEEED;
-  --titlebar-h:    34px;
   --danger:        #DC4848;
   --danger-bg:     #FEF2F2;
-
-  /* Typography */
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  --hover-bg:      rgba(0, 0, 0, 0.07);
+  --hover-bg-soft: rgba(0, 0, 0, 0.025);
+  --primary-hover: #3A6CE6;
+  --popover-shadow: 0 6px 20px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
+  --drag-shadow: 0 8px 24px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 /* ================================================================
@@ -137,7 +169,7 @@ html, body {
 }
 
 .titlebar-btn:hover {
-  background: rgba(0, 0, 0, 0.07);
+  background: var(--hover-bg);
   color: var(--text);
 }
 
@@ -172,7 +204,7 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--popover-shadow);
   z-index: 100;
   -webkit-app-region: no-drag;
 }
@@ -374,7 +406,7 @@ html, body {
 }
 
 .step-item:hover {
-  background: rgba(0, 0, 0, 0.025);
+  background: var(--hover-bg-soft);
 }
 
 .step-item:hover .drag-handle {
@@ -408,7 +440,7 @@ html, body {
 .step-item.dragging {
   background: var(--surface);
   border-radius: 7px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--drag-shadow);
   border: 1px solid var(--border);
   opacity: 0.95;
 }
@@ -523,7 +555,7 @@ html, body {
   letter-spacing: 0.01em;
 }
 
-.done-toggle:hover { background: rgba(0, 0, 0, 0.025); }
+.done-toggle:hover { background: var(--hover-bg-soft); }
 
 /* Animated chevron via CSS class (avoids inline style) */
 .chevron {
@@ -559,7 +591,7 @@ html, body {
   transition: background 0.08s;
 }
 
-.done-item:hover { background: rgba(0, 0, 0, 0.018); }
+.done-item:hover { background: var(--hover-bg-soft); }
 
 .done-check {
   color: var(--done-color);
@@ -784,12 +816,12 @@ html, body {
 .signin-btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #FFFFFF;
 }
 
 .signin-btn-primary:hover:not(:disabled) {
-  background: #3a6ce6;
-  border-color: #3a6ce6;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
   box-shadow: 0 2px 8px rgba(74, 124, 247, 0.25);
 }
 
@@ -835,3 +867,15 @@ body:has(.qc),
 
 .qc-input::placeholder { color: var(--text-subtle); }
 .qc-input:disabled { opacity: 0.35; }
+
+/* Theme toggle: available in both the Electron window and browser. */
+.theme-btn {
+  color: var(--text-muted);
+}
+.theme-btn:hover {
+  color: var(--text);
+}
+.theme-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
